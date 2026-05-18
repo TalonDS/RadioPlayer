@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>IONMAS Radio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --ink:          #1a1a1a;
+    --accent:       #2d4a3e;
+    --bg:           #f7f5f2;
+    --white:        #ffffff;
+    --accent-light: #7aad94;
+    --ink-light:    #6b6b6b;
+    --rule:         #d8d4ce;
+    --accent-dark:  #1e3329;
+    --footer-bg:    #111111;
+    --dark-rule:    #333333;
+    --muted:        #999999;
+    --ghost:        #666666;
+    --focus:        #7aad94;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Jost', 'Helvetica Neue', Arial, sans-serif;
+    font-weight: 400;
+    overflow: hidden;
+  }
+
+  /* ── LAYOUT ─────────────────────────────────────────── */
+  #app {
+    display: grid;
+    grid-template-rows: 72px 1fr 140px;
+    grid-template-columns: 300px 1fr;
+    height: 100vh;
+    gap: 0;
+  }
+
+  /* ── HEADER ──────────────────────────────────────────── */
+  header {
+    grid-column: 1 / -1;
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+    border-bottom: 2px solid var(--accent-dark);
+  }
+
+  .logo-area {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .logo-icon svg { display: block; }
+
+  .logo-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+  }
+
+  .logo-text .brand {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 5px;
+    color: var(--white);
+  }
+
+  .logo-text .sub {
+    font-family: 'Jost', sans-serif;
+    font-size: 9px;
+    font-weight: 400;
+    letter-spacing: 3px;
+    color: var(--accent-light);
+    margin-top: 3px;
+  }
+
+  .app-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    font-weight: 300;
+    color: var(--accent-light);
+    letter-spacing: 2px;
+  }
+
+  /* ── SIDEBAR ─────────────────────────────────────────── */
+  #sidebar {
+    grid-row: 2;
+    grid-column: 1;
+    background: var(--white);
+    border-right: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .sidebar-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 14px 8px;
+    background: none;
+    border: none;
+    font-family: 'Jost', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--ink-light);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+    outline: none;
+  }
+
+  .tab-btn.active, .tab-btn:focus {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  .tab-btn:focus { box-shadow: inset 0 0 0 2px var(--focus); }
+
+  .sidebar-search {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    gap: 8px;
+  }
+
+  .sidebar-search input {
+    flex: 1;
+    border: 1px solid var(--rule);
+    background: var(--bg);
+    border-radius: 4px;
+    padding: 9px 12px;
+    font-family: 'Jost', sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .sidebar-search input:focus { border-color: var(--accent-light); }
+
+  .sidebar-search button {
+    background: var(--accent);
+    color: var(--white);
+    border: none;
+    border-radius: 4px;
+    padding: 9px 16px;
+    font-family: 'Jost', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    outline: none;
+    transition: background 0.2s;
+    white-space: nowrap;
+  }
+
+  .sidebar-search button:hover,
+  .sidebar-search button:focus { background: var(--accent-dark); box-shadow: 0 0 0 2px var(--focus); }
+
+  .station-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 0;
+  }
+
+  .station-list::-webkit-scrollbar { width: 4px; }
+  .station-list::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 2px; }
+
+  .station-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    cursor: pointer;
+    border-left: 3px solid transparent;
+    transition: background 0.15s, border-color 0.15s;
+    outline: none;
+  }
+
+  .station-item:hover,
+  .station-item:focus {
+    background: var(--bg);
+    border-left-color: var(--accent-light);
+  }
+
+  .station-item.playing {
+    background: #edf4f0;
+    border-left-color: var(--accent);
+  }
+
+  .station-item.fav-active .fav-star { color: var(--accent); }
+
+  .station-favicon {
+    width: 36px;
+    height: 36px;
+    border-radius: 4px;
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Jost', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: 1px;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .station-favicon img { width: 100%; height: 100%; object-fit: cover; }
+
+  .station-info { flex: 1; min-width: 0; }
+
+  .station-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .station-meta {
+    font-size: 11px;
+    color: var(--ink-light);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .station-actions {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .icon-btn {
+    background: none;
+    border: none;
+    padding: 5px;
+    cursor: pointer;
+    color: var(--muted);
+    border-radius: 3px;
+    font-size: 16px;
+    transition: color 0.15s, background 0.15s;
+    outline: none;
+    line-height: 1;
+  }
+
+  .icon-btn:hover, .icon-btn:focus { color: var(--accent); background: var(--bg); }
+  .icon-btn.active { color: var(--accent); }
+
+  .empty-state {
+    padding: 40px 24px;
+    text-align: center;
+    color: var(--ink-light);
+  }
+
+  .empty-state .icon { font-size: 36px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; line-height: 1.6; }
+
+  /* ── MAIN PANEL ──────────────────────────────────────── */
+  #main {
+    grid-row: 2;
+    grid-column: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Background hex pattern */
+  #main::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='70'%3E%3Cpolygon points='30,2 58,17 58,53 30,68 2,53 2,17' fill='none' stroke='%23d8d4ce' stroke-width='1'/%3E%3C/svg%3E");
+    background-size: 60px 70px;
+    opacity: 0.4;
+  }
+
+  .now-playing-card {
+    position: relative;
+    background: var(--white);
+    border-radius: 12px;
+    padding: 48px 56px;
+    max-width: 520px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 4px 40px rgba(45,74,62,0.10), 0 1px 3px rgba(45,74,62,0.06);
+    border: 1px solid var(--rule);
+  }
+
+  .station-logo-large {
+    width: 100px;
+    height: 100px;
+    border-radius: 12px;
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--white);
+    font-family: 'Jost', sans-serif;
+    letter-spacing: 2px;
+    margin: 0 auto 28px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(45,74,62,0.25);
+  }
+
+  .station-logo-large img { width: 100%; height: 100%; object-fit: cover; }
+
+  .now-playing-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent-light);
+    margin-bottom: 8px;
+  }
+
+  .now-playing-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 36px;
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: 6px;
+    line-height: 1.2;
+  }
+
+  .now-playing-country {
+    font-size: 13px;
+    color: var(--ink-light);
+    margin-bottom: 24px;
+  }
+
+  .waveform {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 32px;
+    margin-bottom: 24px;
+  }
+
+  .wave-bar {
+    width: 4px;
+    background: var(--accent-light);
+    border-radius: 2px;
+    animation: wave 1.2s ease-in-out infinite;
+    transform-origin: bottom;
+  }
+
+  .wave-bar:nth-child(1) { animation-delay: 0s;    height: 40%; }
+  .wave-bar:nth-child(2) { animation-delay: 0.1s;  height: 60%; }
+  .wave-bar:nth-child(3) { animation-delay: 0.2s;  height: 80%; }
+  .wave-bar:nth-child(4) { animation-delay: 0.3s;  height: 100%; }
+  .wave-bar:nth-child(5) { animation-delay: 0.4s;  height: 80%; }
+  .wave-bar:nth-child(6) { animation-delay: 0.5s;  height: 60%; }
+  .wave-bar:nth-child(7) { animation-delay: 0.6s;  height: 40%; }
+  .wave-bar:nth-child(8) { animation-delay: 0.7s;  height: 60%; }
+  .wave-bar:nth-child(9) { animation-delay: 0.8s;  height: 80%; }
+  .wave-bar:nth-child(10){ animation-delay: 0.9s;  height: 60%; }
+  .wave-bar:nth-child(11){ animation-delay: 1.0s;  height: 40%; }
+
+  @keyframes wave {
+    0%, 100% { transform: scaleY(0.4); opacity: 0.5; }
+    50%       { transform: scaleY(1);   opacity: 1;   }
+  }
+
+  .waveform.paused .wave-bar { animation-play-state: paused; }
+  .waveform.stopped .wave-bar { display: none; }
+
+  .idle-msg {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 300;
+    color: var(--ink-light);
+    font-style: italic;
+  }
+
+  /* ── PLAYER BAR ──────────────────────────────────────── */
+  #player-bar {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    background: var(--footer-bg);
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 0 32px;
+    border-top: 2px solid var(--accent);
+  }
+
+  .player-station-info {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 240px;
+  }
+
+  .player-favicon {
+    width: 44px;
+    height: 44px;
+    border-radius: 6px;
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--white);
+    font-family: 'Jost', sans-serif;
+    letter-spacing: 1px;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .player-favicon img { width: 100%; height: 100%; object-fit: cover; }
+
+  .player-name {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--white);
+  }
+
+  .player-country {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .player-controls {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .ctrl-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 22px;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 6px;
+    transition: color 0.15s, background 0.15s;
+    outline: none;
+    line-height: 1;
+  }
+
+  .ctrl-btn:hover, .ctrl-btn:focus { color: var(--white); background: var(--dark-rule); }
+
+  .ctrl-btn.primary {
+    width: 52px;
+    height: 52px;
+    background: var(--accent);
+    color: var(--white);
+    border-radius: 50%;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ctrl-btn.primary:hover, .ctrl-btn.primary:focus { background: var(--accent-dark); }
+
+  .player-volume {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 180px;
+  }
+
+  .player-volume span { color: var(--muted); font-size: 18px; }
+
+  .vol-slider {
+    flex: 1;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 4px;
+    background: var(--dark-rule);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .vol-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    background: var(--accent-light);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+
+  .vol-slider::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ghost);
+    flex-shrink: 0;
+    margin-left: 8px;
+    transition: background 0.3s;
+  }
+
+  .status-dot.playing { background: var(--accent-light); box-shadow: 0 0 8px var(--accent-light); animation: pulse 2s infinite; }
+  .status-dot.buffering { background: #e8a020; animation: pulse 0.5s infinite; }
+  .status-dot.error { background: #c0392b; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.4; }
+  }
+
+  /* ── ADD STATION MODAL ───────────────────────────────── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(26,26,26,0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--white);
+    border-radius: 10px;
+    padding: 36px;
+    width: 460px;
+    max-width: 90vw;
+    box-shadow: 0 20px 60px rgba(26,26,26,0.3);
+  }
+
+  .modal h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px;
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: 24px;
+  }
+
+  .form-group {
+    margin-bottom: 18px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--ink-light);
+    margin-bottom: 6px;
+  }
+
+  .form-group input {
+    width: 100%;
+    border: 1px solid var(--rule);
+    background: var(--bg);
+    border-radius: 4px;
+    padding: 10px 14px;
+    font-family: 'Jost', sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .form-group input:focus { border-color: var(--accent-light); }
+
+  .modal-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 28px;
+    justify-content: flex-end;
+  }
+
+  .btn {
+    font-family: 'Jost', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    padding: 10px 24px;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    transition: background 0.15s;
+    outline: none;
+  }
+
+  .btn-ghost {
+    background: none;
+    border: 1px solid var(--rule);
+    color: var(--ink-light);
+  }
+
+  .btn-ghost:hover, .btn-ghost:focus { background: var(--bg); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--white);
+  }
+
+  .btn-primary:hover, .btn-primary:focus { background: var(--accent-dark); }
+
+  /* ── TOAST ───────────────────────────────────────────── */
+  .toast {
+    position: fixed;
+    bottom: 160px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--accent);
+    color: var(--white);
+    padding: 12px 24px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    z-index: 200;
+    opacity: 0;
+    transition: opacity 0.2s, transform 0.2s;
+    pointer-events: none;
+  }
+
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ── LOADING ─────────────────────────────────────────── */
+  .loading-spinner {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--rule);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+    margin-right: 8px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── FIRE STICK FOCUS STYLES ─────────────────────────── */
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  /* ── SCROLLBAR ───────────────────────────────────────── */
+  * { scrollbar-width: thin; scrollbar-color: var(--rule) transparent; }
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo-area">
+      <div class="logo-icon">
+        <!-- Hex icon -->
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140" width="42" height="42">
+          <polygon fill="#1e3329" points="70,6 122,35 122,95 70,124 18,95 18,35"/>
+          <polygon fill="none" stroke="#7aad94" stroke-width="2" points="70,6 122,35 122,95 70,124 18,95 18,35"/>
+          <line stroke="#7aad94" stroke-width="1.8" stroke-linecap="round" x1="70" y1="65" x2="70" y2="14"/>
+          <line stroke="#7aad94" stroke-width="1.8" stroke-linecap="round" x1="70" y1="65" x2="115" y2="40"/>
+          <line stroke="#7aad94" stroke-width="1.8" stroke-linecap="round" x1="70" y1="65" x2="115" y2="90"/>
+          <line stroke="#7aad94" stroke-width="1.8" stroke-linecap="round" x1="70" y1="65" x2="70" y2="116"/>
+          <line stroke="#7aad94" stroke-width="1.8" stroke-linecap="round" x1="70" y1="65" x2="25" y2="90"/>
+          <line stroke="#7aad94" stroke-width="1.8" stroke-linecap="round" x1="70" y1="65" x2="25" y2="40"/>
+          <circle fill="#7aad94" cx="70" cy="65" r="5.5"/>
+          <circle fill="#d8d4ce" cx="70" cy="14" r="3.5"/>
+          <circle fill="#7aad94" cx="115" cy="40" r="3.5"/>
+          <circle fill="#7aad94" cx="115" cy="90" r="3.5"/>
+          <circle fill="#d8d4ce" cx="70" cy="116" r="3.5"/>
+          <circle fill="#7aad94" cx="25" cy="90" r="3.5"/>
+          <circle fill="#7aad94" cx="25" cy="40" r="3.5"/>
+        </svg>
+      </div>
+      <div class="logo-text">
+        <span class="brand">IONMAS</span>
+        <span class="sub">LTD</span>
+      </div>
+    </div>
+
+    <div class="app-title">Radio Player</div>
+
+    <button class="btn btn-ghost" id="addStationBtn" style="color:#7aad94;border-color:#1e3329;" tabindex="0">
+      + Add Station
+    </button>
+  </header>
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar">
+    <div class="sidebar-tabs">
+      <button class="tab-btn active" id="tabAll" tabindex="0">All Stations</button>
+      <button class="tab-btn" id="tabFavs" tabindex="0">Favourites</button>
+    </div>
+
+    <div class="sidebar-search" id="searchRow">
+      <input type="text" id="searchInput" placeholder="Search stations…" tabindex="0"/>
+      <button id="discoverBtn" tabindex="0">Discover</button>
+    </div>
+
+    <div class="station-list" id="stationList"></div>
+  </aside>
+
+  <!-- MAIN / NOW PLAYING -->
+  <main id="main">
+    <div class="now-playing-card" id="nowPlayingCard">
+      <div class="station-logo-large" id="npLogo">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60" width="48" height="48" opacity="0.6">
+          <circle cx="30" cy="30" r="10" fill="none" stroke="#7aad94" stroke-width="2"/>
+          <circle cx="30" cy="30" r="20" fill="none" stroke="#7aad94" stroke-width="1" opacity="0.5"/>
+          <circle cx="30" cy="30" r="28" fill="none" stroke="#7aad94" stroke-width="0.5" opacity="0.3"/>
+          <circle cx="30" cy="30" r="3" fill="#7aad94"/>
+        </svg>
+      </div>
+      <div id="npStatus">
+        <p class="idle-msg">Select a station to begin</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- PLAYER BAR -->
+  <div id="player-bar">
+    <div class="player-station-info">
+      <div class="player-favicon" id="playerFavicon">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#7aad94" stroke-width="1.5">
+          <path d="M3 18v-6a9 9 0 0118 0v6"/>
+          <path d="M21 19a2 2 0 01-2 2h-1a2 2 0 01-2-2v-3a2 2 0 012-2h3z"/>
+          <path d="M3 19a2 2 0 002 2h1a2 2 0 002-2v-3a2 2 0 00-2-2H3z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="player-name" id="playerName">No station selected</div>
+        <div class="player-country" id="playerCountry">—</div>
+      </div>
+      <div class="status-dot" id="statusDot"></div>
+    </div>
+
+    <div class="player-controls">
+      <button class="ctrl-btn" id="prevBtn" title="Previous" tabindex="0">⏮</button>
+      <button class="ctrl-btn primary" id="playPauseBtn" tabindex="0">▶</button>
+      <button class="ctrl-btn" id="nextBtn" title="Next" tabindex="0">⏭</button>
+    </div>
+
+    <div class="player-volume">
+      <span>🔈</span>
+      <input type="range" class="vol-slider" id="volSlider" min="0" max="100" value="80" tabindex="0"/>
+      <span>🔊</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- ADD STATION MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Add Station">
+    <h2>Add Station</h2>
+
+    <div class="form-group">
+      <label>Station Name</label>
+      <input type="text" id="newName" placeholder="e.g. BBC Radio 4" tabindex="0"/>
+    </div>
+    <div class="form-group">
+      <label>Stream URL</label>
+      <input type="url" id="newUrl" placeholder="https://…" tabindex="0"/>
+    </div>
+    <div class="form-group">
+      <label>Country / Genre (optional)</label>
+      <input type="text" id="newMeta" placeholder="e.g. UK · Talk" tabindex="0"/>
+    </div>
+    <div class="form-group">
+      <label>Favicon URL (optional)</label>
+      <input type="url" id="newFavicon" placeholder="https://…/icon.png" tabindex="0"/>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="modalCancel" tabindex="0">Cancel</button>
+      <button class="btn btn-primary" id="modalSave" tabindex="0">Save Station</button>
+    </div>
+  </div>
+</div>
+
+<!-- DISCOVER MODAL -->
+<div class="modal-overlay" id="discoverOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Discover Stations" style="width:560px;max-width:95vw;">
+    <h2>Discover Stations</h2>
+    <div style="display:flex;gap:10px;margin-bottom:20px;">
+      <input type="text" id="discoverInput" placeholder="Search radio-browser.info…" style="flex:1;border:1px solid #d8d4ce;background:#f7f5f2;border-radius:4px;padding:10px 14px;font-family:Jost,sans-serif;font-size:14px;outline:none;" tabindex="0"/>
+      <button class="btn btn-primary" id="discoverSearchBtn" tabindex="0">Search</button>
+    </div>
+    <div id="discoverResults" style="max-height:320px;overflow-y:auto;"></div>
+    <div class="modal-actions" style="margin-top:16px;">
+      <button class="btn btn-ghost" id="discoverClose" tabindex="0">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<audio id="audioPlayer" preload="none"></audio>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────
+const STORAGE_KEY = 'ionmas_radio_stations';
+const FAVS_KEY    = 'ionmas_radio_favs';
+
+let stations   = [];
+let favourites = new Set();
+let currentIdx = -1;
+let isPlaying  = false;
+let activeTab  = 'all';
+
+// ── ELEMENTS ───────────────────────────────────────────────
+const audio         = document.getElementById('audioPlayer');
+const stationList   = document.getElementById('stationList');
+const playPauseBtn  = document.getElementById('playPauseBtn');
+const prevBtn       = document.getElementById('prevBtn');
+const nextBtn       = document.getElementById('nextBtn');
+const volSlider     = document.getElementById('volSlider');
+const playerName    = document.getElementById('playerName');
+const playerCountry = document.getElementById('playerCountry');
+const playerFavicon = document.getElementById('playerFavicon');
+const statusDot     = document.getElementById('statusDot');
+const npCard        = document.getElementById('nowPlayingCard');
+const npLogo        = document.getElementById('npLogo');
+const npStatus      = document.getElementById('npStatus');
+const tabAll        = document.getElementById('tabAll');
+const tabFavs       = document.getElementById('tabFavs');
+const searchInput   = document.getElementById('searchInput');
+const discoverBtn   = document.getElementById('discoverBtn');
+const addStationBtn = document.getElementById('addStationBtn');
+const modalOverlay  = document.getElementById('modalOverlay');
+const modalCancel   = document.getElementById('modalCancel');
+const modalSave     = document.getElementById('modalSave');
+const discoverOverlay    = document.getElementById('discoverOverlay');
+const discoverClose      = document.getElementById('discoverClose');
+const discoverInput      = document.getElementById('discoverInput');
+const discoverSearchBtn  = document.getElementById('discoverSearchBtn');
+const discoverResults    = document.getElementById('discoverResults');
+const toastEl       = document.getElementById('toast');
+
+// ── DEFAULTS ───────────────────────────────────────────────
+const DEFAULT_STATIONS = [
+  { id: 's1', name: 'BBC Radio 4',       url: 'https://stream.live.vc.bbcmedia.co.uk/bbc_radio_fourfm',         meta: 'UK · Talk',      favicon: '' },
+  { id: 's2', name: 'BBC Radio 2',       url: 'https://stream.live.vc.bbcmedia.co.uk/bbc_radio_two',            meta: 'UK · Pop',       favicon: '' },
+  { id: 's3', name: 'BBC Radio 6 Music', url: 'https://stream.live.vc.bbcmedia.co.uk/bbc_6music',               meta: 'UK · Indie/Alt', favicon: '' },
+  { id: 's4', name: 'Classic FM',        url: 'https://media-ice.musicradio.com/ClassicFMMP3',                   meta: 'UK · Classical', favicon: '' },
+  { id: 's5', name: 'Absolute Radio',    url: 'https://icy-e-bab-04-cr.sharp-stream.com/absoluteradio.mp3',     meta: 'UK · Rock',      favicon: '' },
+];
+
+// ── PERSISTENCE ────────────────────────────────────────────
+function load() {
+  try {
+    const s = localStorage.getItem(STORAGE_KEY);
+    const f = localStorage.getItem(FAVS_KEY);
+    stations   = s ? JSON.parse(s) : [...DEFAULT_STATIONS];
+    favourites = f ? new Set(JSON.parse(f)) : new Set();
+  } catch { stations = [...DEFAULT_STATIONS]; favourites = new Set(); }
+}
+
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(stations));
+  localStorage.setItem(FAVS_KEY, JSON.stringify([...favourites]));
+}
+
+// ── UTILS ──────────────────────────────────────────────────
+function initials(name) {
+  return name.split(' ').slice(0,2).map(w => w[0]).join('').toUpperCase();
+}
+
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  setTimeout(() => toastEl.classList.remove('show'), 2200);
+}
+
+function setStatus(state) {
+  statusDot.className = 'status-dot ' + state;
+}
+
+// ── RENDER ─────────────────────────────────────────────────
+function getFiltered() {
+  const q = searchInput.value.toLowerCase().trim();
+  let list = activeTab === 'favs'
+    ? stations.filter(s => favourites.has(s.id))
+    : stations;
+  if (q) list = list.filter(s => s.name.toLowerCase().includes(q) || (s.meta||'').toLowerCase().includes(q));
+  return list;
+}
+
+function renderList() {
+  const list = getFiltered();
+  if (!list.length) {
+    stationList.innerHTML = `
+      <div class="empty-state">
+        <div class="icon">${activeTab === 'favs' ? '⭐' : '📻'}</div>
+        <p>${activeTab === 'favs' ? 'No favourites yet.<br/>Star a station to save it here.' : 'No stations found.<br/>Try adding or discovering one.'}</p>
+      </div>`;
+    return;
+  }
+
+  stationList.innerHTML = list.map((s, i) => {
+    const isFav     = favourites.has(s.id);
+    const isPlaying = stations[currentIdx]?.id === s.id;
+    return `
+      <div class="station-item ${isPlaying ? 'playing' : ''} ${isFav ? 'fav-active' : ''}"
+           tabindex="0"
+           data-id="${s.id}"
+           role="button"
+           aria-label="${s.name}">
+        <div class="station-favicon">
+          ${s.favicon ? `<img src="${s.favicon}" alt="${s.name}" onerror="this.parentNode.textContent='${initials(s.name)}'"/>` : initials(s.name)}
+        </div>
+        <div class="station-info">
+          <div class="station-name">${s.name}</div>
+          <div class="station-meta">${s.meta || 'Radio'}</div>
+        </div>
+        <div class="station-actions">
+          <button class="icon-btn fav-star ${isFav ? 'active' : ''}" data-action="fav" data-id="${s.id}" title="${isFav ? 'Remove favourite' : 'Add favourite'}">
+            ${isFav ? '★' : '☆'}
+          </button>
+          <button class="icon-btn" data-action="delete" data-id="${s.id}" title="Delete">🗑</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ── PLAYBACK ───────────────────────────────────────────────
+function playStation(id) {
+  const idx = stations.findIndex(s => s.id === id);
+  if (idx === -1) return;
+
+  currentIdx = idx;
+  const s = stations[idx];
+
+  // Audio
+  audio.pause();
+  audio.src = s.url;
+  audio.load();
+  audio.volume = volSlider.value / 100;
+
+  setStatus('buffering');
+  playPauseBtn.textContent = '⏸';
+  isPlaying = true;
+
+  audio.play().catch(err => {
+    console.warn('Playback error:', err);
+    setStatus('error');
+    showToast('⚠ Could not play stream. Check URL.');
+  });
+
+  // Player bar
+  playerName.textContent = s.name;
+  playerCountry.textContent = s.meta || '—';
+  playerFavicon.innerHTML = s.favicon
+    ? `<img src="${s.favicon}" alt="${s.name}" onerror="this.parentNode.textContent='${initials(s.name)}'"/>`
+    : initials(s.name);
+
+  // Now-playing card
+  npLogo.innerHTML = s.favicon
+    ? `<img src="${s.favicon}" alt="${s.name}" onerror="this.style.display='none'"/>`
+    : `<span>${initials(s.name)}</span>`;
+
+  npStatus.innerHTML = `
+    <div class="now-playing-label">Now Playing</div>
+    <div class="now-playing-name">${s.name}</div>
+    <div class="now-playing-country">${s.meta || ''}</div>
+    <div class="waveform" id="waveform">
+      ${Array(11).fill('<div class="wave-bar"></div>').join('')}
+    </div>`;
+
+  renderList();
+}
+
+function togglePlay() {
+  if (!stations[currentIdx]) return;
+  if (isPlaying) {
+    audio.pause();
+    playPauseBtn.textContent = '▶';
+    isPlaying = false;
+    setStatus('');
+    document.getElementById('waveform')?.classList.add('paused');
+  } else {
+    audio.play();
+    playPauseBtn.textContent = '⏸';
+    isPlaying = true;
+    setStatus('playing');
+    document.getElementById('waveform')?.classList.remove('paused');
+  }
+}
+
+function playRelative(dir) {
+  const list = getFiltered();
+  if (!list.length) return;
+  const cur = list.findIndex(s => s.id === stations[currentIdx]?.id);
+  const next = (cur + dir + list.length) % list.length;
+  playStation(list[next].id);
+}
+
+// ── AUDIO EVENTS ───────────────────────────────────────────
+audio.addEventListener('playing', () => {
+  setStatus('playing');
+  document.getElementById('waveform')?.classList.remove('paused');
+});
+
+audio.addEventListener('waiting', () => setStatus('buffering'));
+audio.addEventListener('error', () => {
+  setStatus('error');
+  showToast('⚠ Stream error. Try another station.');
+});
+
+audio.addEventListener('pause', () => {
+  if (!isPlaying) setStatus('');
+});
+
+// ── FAVOURITES ─────────────────────────────────────────────
+function toggleFav(id) {
+  if (favourites.has(id)) {
+    favourites.delete(id);
+    showToast('Removed from favourites');
+  } else {
+    favourites.add(id);
+    showToast('★ Added to favourites');
+  }
+  save();
+  renderList();
+}
+
+// ── DELETE ─────────────────────────────────────────────────
+function deleteStation(id) {
+  if (stations[currentIdx]?.id === id) {
+    audio.pause();
+    currentIdx = -1;
+    isPlaying = false;
+    playPauseBtn.textContent = '▶';
+    setStatus('');
+    playerName.textContent = 'No station selected';
+    playerCountry.textContent = '—';
+    playerFavicon.innerHTML = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='#7aad94' stroke-width='1.5'><path d='M3 18v-6a9 9 0 0118 0v6'/><path d='M21 19a2 2 0 01-2 2h-1a2 2 0 01-2-2v-3a2 2 0 012-2h3z'/><path d='M3 19a2 2 0 002 2h1a2 2 0 002-2v-3a2 2 0 00-2-2H3z'/></svg>`;
+    npStatus.innerHTML = '<p class="idle-msg">Select a station to begin</p>';
+  }
+  stations = stations.filter(s => s.id !== id);
+  favourites.delete(id);
+  save();
+  renderList();
+  showToast('Station removed');
+}
+
+// ── ADD STATION ────────────────────────────────────────────
+function openAddModal() {
+  ['newName','newUrl','newMeta','newFavicon'].forEach(id => document.getElementById(id).value = '');
+  modalOverlay.classList.add('open');
+  document.getElementById('newName').focus();
+}
+
+function closeAddModal() {
+  modalOverlay.classList.remove('open');
+}
+
+function saveStation() {
+  const name    = document.getElementById('newName').value.trim();
+  const url     = document.getElementById('newUrl').value.trim();
+  const meta    = document.getElementById('newMeta').value.trim();
+  const favicon = document.getElementById('newFavicon').value.trim();
+
+  if (!name || !url) { showToast('Name and Stream URL are required'); return; }
+
+  const s = { id: 's' + Date.now(), name, url, meta, favicon };
+  stations.push(s);
+  save();
+  renderList();
+  closeAddModal();
+  showToast('Station added!');
+}
+
+// ── DISCOVER (radio-browser.info) ──────────────────────────
+async function discoverSearch() {
+  const q = discoverInput.value.trim();
+  if (!q) return;
+  discoverResults.innerHTML = `<p style="color:#6b6b6b;padding:16px;"><span class="loading-spinner"></span> Searching…</p>`;
+  try {
+    const res = await fetch(`https://de1.api.radio-browser.info/json/stations/search?name=${encodeURIComponent(q)}&limit=20&hidebroken=true&order=votes&reverse=true`);
+    const data = await res.json();
+    if (!data.length) {
+      discoverResults.innerHTML = '<p style="color:#6b6b6b;padding:16px;">No stations found.</p>';
+      return;
+    }
+    discoverResults.innerHTML = data.map(s => `
+      <div style="display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid #f0ede8;">
+        <div style="width:36px;height:36px;border-radius:4px;background:#2d4a3e;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;letter-spacing:1px;flex-shrink:0;overflow:hidden;">
+          ${s.favicon ? `<img src="${s.favicon}" style="width:100%;height:100%;object-fit:cover;" onerror="this.parentNode.textContent='${initials(s.name)}'"/>` : initials(s.name)}
+        </div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:14px;font-weight:500;color:#1a1a1a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s.name}</div>
+          <div style="font-size:11px;color:#6b6b6b;">${s.country || ''}${s.tags ? ' · ' + s.tags.split(',').slice(0,2).join(', ') : ''}</div>
+        </div>
+        <button onclick="addDiscovered(${JSON.stringify(s).replace(/"/g,'&quot;')})"
+          style="background:#2d4a3e;color:#fff;border:none;border-radius:4px;padding:6px 14px;font-family:Jost,sans-serif;font-size:12px;cursor:pointer;flex-shrink:0;">
+          + Add
+        </button>
+      </div>`).join('');
+  } catch(e) {
+    discoverResults.innerHTML = '<p style="color:#c0392b;padding:16px;">Search failed. Check connection.</p>';
+  }
+}
+
+window.addDiscovered = function(s) {
+  const exists = stations.some(x => x.url === s.url_resolved || x.url === s.url);
+  if (exists) { showToast('Already in your list'); return; }
+  stations.push({
+    id: 's' + Date.now(),
+    name: s.name,
+    url: s.url_resolved || s.url,
+    meta: [s.country, s.tags?.split(',')[0]].filter(Boolean).join(' · '),
+    favicon: s.favicon || ''
+  });
+  save();
+  renderList();
+  showToast('Station added!');
+};
+
+// ── EVENT LISTENERS ────────────────────────────────────────
+
+// Station list clicks
+stationList.addEventListener('click', e => {
+  const item   = e.target.closest('.station-item');
+  const action = e.target.closest('[data-action]')?.dataset.action;
+  const id     = e.target.closest('[data-id]')?.dataset.id;
+
+  if (action === 'fav')    { toggleFav(id); return; }
+  if (action === 'delete') { deleteStation(id); return; }
+  if (item) playStation(item.dataset.id);
+});
+
+// Keyboard on list items
+stationList.addEventListener('keydown', e => {
+  const item = e.target.closest('.station-item');
+  if (item && (e.key === 'Enter' || e.key === ' ')) {
+    e.preventDefault();
+    playStation(item.dataset.id);
+  }
+});
+
+// Tabs
+tabAll.addEventListener('click',  () => { activeTab = 'all';  tabAll.classList.add('active'); tabFavs.classList.remove('active'); renderList(); });
+tabFavs.addEventListener('click', () => { activeTab = 'favs'; tabFavs.classList.add('active'); tabAll.classList.remove('active'); renderList(); });
+
+// Search
+searchInput.addEventListener('input', renderList);
+
+// Controls
+playPauseBtn.addEventListener('click', togglePlay);
+prevBtn.addEventListener('click', () => playRelative(-1));
+nextBtn.addEventListener('click', () => playRelative(1));
+volSlider.addEventListener('input', () => { audio.volume = volSlider.value / 100; });
+
+// Add station
+addStationBtn.addEventListener('click', openAddModal);
+modalCancel.addEventListener('click', closeAddModal);
+modalSave.addEventListener('click', saveStation);
+modalOverlay.addEventListener('click', e => { if (e.target === modalOverlay) closeAddModal(); });
+
+// Discover
+discoverBtn.addEventListener('click', () => {
+  discoverOverlay.classList.add('open');
+  discoverInput.focus();
+});
+discoverClose.addEventListener('click', () => discoverOverlay.classList.remove('open'));
+discoverSearchBtn.addEventListener('click', discoverSearch);
+discoverInput.addEventListener('keydown', e => { if (e.key === 'Enter') discoverSearch(); });
+discoverOverlay.addEventListener('click', e => { if (e.target === discoverOverlay) discoverOverlay.classList.remove('open'); });
+
+// Escape to close modals
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeAddModal();
+    discoverOverlay.classList.remove('open');
+  }
+  // Fire Stick D-pad: space = play/pause
+  if (e.key === ' ' && document.activeElement === document.body) {
+    e.preventDefault();
+    togglePlay();
+  }
+});
+
+// ── INIT ───────────────────────────────────────────────────
+load();
+renderList();
+</script>
+</body>
+</html>
